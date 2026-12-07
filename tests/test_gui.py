@@ -353,7 +353,27 @@ runpy.run_path('main.py', run_name='__main__')
         self.assertEqual(before, self.snapshot())
         self.assertEqual(app.tr("start"), "Start")
         app.show_page("theory")
-        self.assertEqual(app.theory_text.get("1.0", "end").strip(), "TODO")
+        reader = app.theory_text
+        app.update()
+        for heading, last_step in (("The Langevin equation", "free Brownian motion"),
+                                   ("Уравнение Ланжевена", "свободное броуновское движение")):
+            article = reader.get("1.0", "end")
+            self.assertIn(heading, article)
+            self.assertIn(last_step, article)
+            self.assertEqual(str(reader.cget("state")), "disabled")
+            self.assertEqual(len(reader.image_names()), 13)
+            for name in ("plot-low-noise.png", "plot-resonance.png", "plot-high-noise.png", "boltzmann.png"):
+                reader.see(name)
+                app.update()
+                self.assertIsNotNone(reader.bbox(name))
+                self.assertGreater(reader.photos[name].width(), 100)
+                self.assertLess(reader.photos[name].width(), reader.winfo_width())
+            reader.yview_moveto(1)
+            app.update()
+            self.assertGreater(reader.yview()[0], 0)
+            app.toggle_language()
+            app.update()
+        self.assertEqual(before, self.snapshot())
         app.show_page("authors")
         self.assertTrue(all(photo.width() >= 90 for photo in app.emblems.values()))
         app.toggle_language()
@@ -366,10 +386,6 @@ runpy.run_path('main.py', run_name='__main__')
         self.assertTrue(removed.isdisjoint(key for widget, key in app._text_bindings))
         for name in ("thermal_label", "barrier_label", "axis_hint", "save_csv", "save_svg", "export_csv", "export_svg", "seed_var"):
             self.assertFalse(hasattr(app, name), name)
-        for language in ("ru", "en"):
-            app.language = language
-            app._translate()
-            self.assertEqual(app.theory_text.get("1.0", "end").strip(), "TODO")
 
     def test_section_headings_are_emphasized(self):
         app = self.app

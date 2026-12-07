@@ -9,6 +9,7 @@ analysis = Analysis(
     pathex=[str(project_root)],
     binaries=[],
     datas=[
+        (str(project_root / "assets" / "theory"), "assets/theory"),
         (str(project_root / "assets" / "vmk-logo.png"), "assets"),
         (str(project_root / "assets" / "physics-logo.png"), "assets"),
         (str(project_root / "assets" / "physics-logo-LICENSE.txt"), "assets"),
