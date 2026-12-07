@@ -15,7 +15,8 @@ from .model import Model, Parameters, PARAMETER_LIMITS
 from .plotting import ViewLimits, potential_scene, trajectory_scene
 from .presentation import AcademicHeader, AuthorCard, load_emblems
 from .presets import DEMONSTRATION_SPEED, RESONANCE_PARAMETERS
-from .texts import EN, RU, THEORY_PLACEHOLDER
+from .texts import EN, RU
+from .theory import TheoryText
 
 
 # Описание полей: имя в модели, ключ перевода, шаг ползунка.
@@ -347,12 +348,11 @@ class Application(tk.Tk):
         page = self._new_page("theory")
         page.rowconfigure(0, weight=1)
         page.columnconfigure(0, weight=1)
-        self.theory_text = tk.Text(page, wrap="word", borderwidth=0, highlightthickness=0,
-                                  background="white", foreground=visual.UI_COLORS["text"],
-                                  padx=24, pady=16, font=(visual.FONT_FAMILY, visual.BODY_FONT_SIZE))
+        self.theory_text = TheoryText(page)
+        scrollbar = ttk.Scrollbar(page, orient="vertical", command=self.theory_text.yview)
+        self.theory_text.configure(yscrollcommand=scrollbar.set)
         self.theory_text.grid(row=0, column=0, sticky="nsew")
-        self.theory_text.insert("1.0", THEORY_PLACEHOLDER)
-        self.theory_text.configure(state="disabled")
+        scrollbar.grid(row=0, column=1, sticky="ns")
 
     def _build_authors(self):
         page = self._new_page("authors")
@@ -388,6 +388,8 @@ class Application(tk.Tk):
         self.speed_box.current(0 if self.speed == "slow" else 1)
         self.history_box.configure(values=[self.tr(f"history_{count}") for count in visual.HISTORY_PERIOD_OPTIONS])
         self.history_box.current(visual.HISTORY_PERIOD_OPTIONS.index(self.history_periods))
+        if self.current_page == "theory":
+            self.theory_text.show_language(self.language)
         self._update_labels()
         self.sidebar.canvas.yview_moveto(scroll_position)
         self.request_draw()
@@ -401,6 +403,8 @@ class Application(tk.Tk):
         if name != "lab":
             self.running = False
         self.current_page = name
+        if name == "theory":
+            self.theory_text.show_language(self.language)
         for page_name, page in self.pages.items():
             if page_name == name:
                 page.grid()

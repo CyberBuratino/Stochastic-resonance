@@ -87,6 +87,19 @@ def main() -> None:
                         raise RuntimeError("Author photo or name is missing")
             except Exception as error:
                 errors.append(str(error))
+            application.show_page("theory")
+            application.after(250, check_theory)
+
+        def check_theory():
+            try:
+                reader = application.theory_text
+                if "Руководство пользователя" not in reader.get("1.0", "end"):
+                    raise RuntimeError("Bundled theory article is missing")
+                for name in ("plot-low-noise.png", "plot-resonance.png", "plot-high-noise.png"):
+                    if not reader.image_cget(name, "image"):
+                        raise RuntimeError(f"Bundled theory plot is missing: {name}")
+            except Exception as error:
+                errors.append(str(error))
             application.show_page("lab")
             application.after(250, check_automatic_start)
 

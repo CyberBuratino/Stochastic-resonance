@@ -98,5 +98,3 @@ EN = {
     "lecturer": "Lecturer: Kirill Sergeevich Grigoryev",
     "supervisor": "Supervisor: Olga Alexandrovna Chichigina"
 }
-
-THEORY_PLACEHOLDER = "TODO"
